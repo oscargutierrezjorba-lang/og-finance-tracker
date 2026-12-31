@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OG Finance Tracker</title>
+<meta name="description" content="Marco para abrir la app. Aquí no se guarda ningún dato.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#0F151D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-512-lleno.png">
+<style>
+:root{--f:#0F151D;--t:#E9EFF6;--s:#9FAEC1;--c:#19222D}
+:root[data-tema=claro]{--f:#F3F6FA;--t:#1B2533;--s:#56657A;--c:#FFFFFF}
+html,body{margin:0;height:100%;background:var(--f);overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}
+.lista iframe{opacity:1}
+#inicio{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;font:500 16px/1.5 system-ui,sans-serif;color:var(--t)}
+.lista #inicio{display:none}
+#inicio img{width:88px;height:88px}
+#ayuda{max-width:22rem;display:grid;gap:14px;justify-items:center}
+#ayuda[hidden]{display:none}
+#ayuda p{margin:0;color:var(--s)}
+#ayuda b{color:var(--t)}
+#ayuda a,#ayuda button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 20px;min-height:48px;box-sizing:border-box;text-decoration:none;cursor:pointer}
+#ayuda a{background:#2CC7B2;color:#0B1F1C}
+#ayuda button{background:var(--c);color:var(--t)}
+</style>
+</head>
+<body>
+<div id="inicio">
+  <img src="icono-192.png" alt="">
+  <div id="ayuda" hidden>
+    <p><b>Está tardando en abrirse.</b><br>Puede que tengas que entrar con tu cuenta de Google. Ábrela aparte, entra y vuelve aquí.</p>
+    <a id="aparte" target="_blank" rel="noopener">Abrir y entrar</a>
+    <button id="otra">Volver a intentarlo</button>
+  </div>
+</div>
+<script>
+/* Solo es un marco: la app y los datos están en tu cuenta de Google. */
+(function(){
+  var APP = 'https://script.google.com/macros/s/AKfycbwJGArmogciRy8CmQJlm4B5QSxPRbV1BrE-zACkJgRlpvmoKBI8760cNqjR2tmB1HH5/exec';
+  var raiz = document.documentElement, ayuda = document.getElementById('ayuda');
+  function tema(t){
+    raiz.setAttribute('data-tema', t);
+    document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#F3F6FA' : '#0F151D';
+  }
+  try{ tema(localStorage.getItem('og_tema') === 'claro' ? 'claro' : 'oscuro'); }catch(e){ tema('oscuro'); }
+  /* La app avisa de que ya está y de si va en claro o en oscuro. */
+  addEventListener('message', function(e){
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data || !/^(claro|oscuro)$/.test(e.data.ogTema)) return;
+    tema(e.data.ogTema); try{ localStorage.setItem('og_tema', e.data.ogTema); }catch(x){ /* sin memoria */ }
+    raiz.classList.add('lista');
+  });
+  var f = document.createElement('iframe');
+  f.title = 'OG Finance Tracker'; f.allow = 'clipboard-write; fullscreen'; f.src = APP;
+  document.body.appendChild(f);
+  document.getElementById('aparte').href = APP;
+  document.getElementById('otra').onclick = function(){ location.reload(); };
+  setTimeout(function(){ ayuda.hidden = raiz.classList.contains('lista'); }, 15000);
+})();
+</script>
+</body>
+</html>
