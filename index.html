@@ -22,9 +22,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
 .lista #logo{transform:scale(1.07)}
 #logo{position:relative;width:176px;height:96px;display:grid;place-items:center;transition:transform .35s ease-in}
 #logo svg{width:176px;height:96px;overflow:visible;fill:none;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;color:var(--t)}
-#punta{stroke:#2CC7B2}
-#logo img{position:absolute;width:96px;height:96px;animation:fuera .45s ease .12s both}
-#logo svg{animation:dentro .45s ease .12s both}
+#logo img{position:absolute;width:96px;height:96px;animation:fuera .3s ease .15s both}
+#logo svg{animation:dentro .3s ease .15s both}
 @keyframes fuera{to{opacity:0;transform:scale(.94)}} @keyframes dentro{from{opacity:0}}
 #ayuda{max-width:22rem;display:grid;gap:14px;justify-items:center}
 #ayuda[hidden]{display:none}
@@ -38,7 +37,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
 <body>
 <div id="inicio">
   <div id="logo" role="img" aria-label="Abriendo OG Finance Tracker">
-    <svg viewBox="-20 -14 440 216" aria-hidden="true"><path id="hilo" stroke="currentColor"/><path id="punta"/></svg>
+    <svg viewBox="-20 -14 440 216" aria-hidden="true"><defs><linearGradient id="tinte" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="100" y2="0"><stop stop-color="#2CC7B2"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs></svg>
     <img src="icono-192.png" alt="">
   </div>
   <div id="ayuda" hidden>
@@ -57,33 +56,33 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
     document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#F3F6FA' : '#0F151D';
   }
   try{ tema(localStorage.getItem('og_tema') === 'claro' ? 'claro' : 'oscuro'); }catch(e){ tema('oscuro'); }
-  /* El hilo: un solo camino con tu OG, un enlace y tu $. Se ve solo un trozo, y ese trozo va y viene: la punta dibuja un logo mientras la cola borra el otro. */
-  var OG = 'M94 13.8A80.2 80.2 0 0 0 21.3 127.8A80.2 80.2 0 0 0 155.3 145.8L242.7 42.3A80.2 80.2 0 0 1 384.1 96.9L304 97L384.1 97A80.2 80.2 0 0 1 242.7 145.8L155.3 42.3A80.2 80.2 0 0 0 102.9 14.3',
-      PASO = 'A80.2 80.2 0 0 0 29.2 141.3A122.67 122.67 0 0 0 251 69',
-      ESE = 'A51 51 0 0 0 200 18A51 51 0 0 0 149 69C149 109 251 82 251 122A51 51 0 0 1 200 173A51 51 0 0 1 149 122',
-      RIZO = 'A33 33 0 0 0 116 89A33 33 0 0 0 83 122L83 199A58.5 58.5 0 0 0 141.5 257.5A58.5 58.5 0 0 0 200 199', BARRA = 'L200 -8';
-  var hilo = document.getElementById('hilo'), punta = document.getElementById('punta'), anda = true;
-  function largo(d){ hilo.setAttribute('d', d); return hilo.getTotalLength(); }
-  var fO = largo(OG), iD = largo(OG+PASO), r0 = largo(OG+PASO+ESE), r1 = largo(OG+PASO+ESE+RIZO), fD = largo(OG+PASO+ESE+RIZO+BARRA), CAMBIO = 1500, PAUSA = 260;
-  punta.setAttribute('d', OG+PASO+ESE+RIZO+BARRA);
-  /* Enseña el camino de a a b. En el $, el rizo que une la S con la barra se recoge: h es hasta dónde está recogido. */
-  function trozo(p, a, b, h){
-    p.style.strokeDasharray = h>r0+1 && a<r0 && b>h ? [r0-a,h-r0,b-h,9999].join(' ') : (b-a)+' 9999'; p.style.strokeDashoffset = -a; p.style.visibility = b-a>.5 ? '' : 'hidden'; }
+  /* El hilo: tu $ (la S y su barra), un lazo que sale por arriba y tu OG. Se ve solo un tramo; la cola se va recogiendo y la punta no llega al centro hasta que el $ se ha ido, así nunca se pisan. */
+  var svg = document.querySelector('#logo svg'), total = 0, tramos = [
+    ['M251 69A51 51 0 0 0 200 18A51 51 0 0 0 149 69C149 109 251 82 251 122A51 51 0 0 1 200 173A51 51 0 0 1 149 122', 'currentColor'],
+    ['M200 199L200 -8', '#2CC7B2'],
+    ['M200 -8C200 -44 148 -44 148 -12C148 6 124 13.8 94 13.8', 'url(#tinte)'],
+    ['M94 13.8A80.2 80.2 0 0 0 21.3 127.8A80.2 80.2 0 0 0 155.3 145.8L242.7 42.3A80.2 80.2 0 0 1 384.1 96.9L304 97L384.1 97A80.2 80.2 0 0 1 242.7 145.8L155.3 42.3A80.2 80.2 0 0 0 102.9 14.3', 'currentColor']
+  ].map(function(x){ var p = document.createElementNS('http://www.w3.org/2000/svg','path'), l; p.setAttribute('d', x[0]); p.setAttribute('stroke', x[1]); svg.appendChild(p); l = p.getTotalLength(); total += l; return {p:p, de:total-l, l:l}; });
+  var finD = tramos[2].de, iniO = tramos[3].de;
   function curva(x){ x = Math.max(0,Math.min(1,x)); return x<.5 ? 4*x*x*x : 1-Math.pow(2-2*x,3)/2; }
-  /* n: qué cambio toca (par, del $ al OG; impar, al revés). x: por dónde va, de 0 a 1. */
-  function pinta(n, x){
-    var va = curva(x/.86), sigue = curva((x-.14)/.86), tinta = 95*Math.sin(Math.PI*Math.max(0,Math.min(1,x)));
-    if (n%2){ var b = fO+(fD-fO)*va, a = iD*sigue; trozo(hilo, a, b, r0+(r1-r0)*curva((x-.66)/.34)); trozo(punta, Math.max(a,b-tinta), b); }
-    else { var c = iD*(1-va), d = fD-(fD-fO)*sigue; trozo(hilo, c, d, r0+(r1-r0)*(1-curva(x/.34))); trozo(punta, c, Math.min(d,c+tinta)); }
+  /* x: 0 es el $, 1 es el OG */
+  function pinta(x){
+    var cola = iniO*curva(x/.72), punta = finD+(total-finD)*curva((x-.16)/.84);
+    tramos.forEach(function(t){ var a = Math.max(0,cola-t.de), b = Math.min(t.l,punta-t.de), v = b-a>.5; t.p.style.visibility = v ? '' : 'hidden'; if (v){ t.p.style.strokeDasharray = (b-a).toFixed(1)+' 9999'; t.p.style.strokeDashoffset = (-a).toFixed(1); } });
   }
-  pinta(0, 0);
-  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)){
-    var t0 = 0; requestAnimationFrame(function sigue(t){
-      if (!anda) return; if (!t0) t0 = t+420; var q = Math.max(0,t-t0), n = Math.floor(q/(CAMBIO+PAUSA)); pinta(n, (q-n*(CAMBIO+PAUSA))/CAMBIO); requestAnimationFrame(sigue); });
-  }
-  /* Cuando la app ya se ve entera, la animación se funde con ella. */
-  var plan = 0;
-  function muestra(){ if (raiz.classList.contains('lista')) return; ayuda.hidden = true; raiz.classList.add('lista'); setTimeout(function(){ anda = false; }, 400); }
+  /* Quieto en el $, cambio, quieto en el OG y vuelta. */
+  var QD = 950, QO = 1100, CAMBIO = 1600, VUELTA = QD+QO+2*CAMBIO, t = 0, x = 0, antes = 0, anda = true, meta = -1;
+  function paso(q){ q %= VUELTA; return q<QD ? 0 : q<QD+CAMBIO ? (q-QD)/CAMBIO : q<QD+CAMBIO+QO ? 1 : 1-(q-QD-CAMBIO-QO)/CAMBIO; }
+  pinta(0);
+  if (!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) requestAnimationFrame(function sigue(ahora){
+    if (!anda) return; var d = antes ? Math.min(50,ahora-antes) : 0; antes = ahora;
+    if (meta<0) x = paso(t += d); else x = meta ? Math.min(1,x+d*2/CAMBIO) : Math.max(0,x-d*2/CAMBIO);
+    pinta(x); if (x===meta){ funde(); return; } requestAnimationFrame(sigue); });
+  /* Cuando la app ya se ve entera, el logo que esté a medias se termina y la animación se funde con ella. */
+  var plan = 0, avisada = false;
+  function funde(){ if (raiz.classList.contains('lista')) return; ayuda.hidden = true; raiz.classList.add('lista'); anda = false; }
+  function muestra(){ if (avisada) return; avisada = true; if (x===0 || x===1 || document.hidden){ funde(); return; }
+    var va = t%VUELTA<QD+CAMBIO; meta = va ? (x<.12 ? 0 : 1) : (x>.88 ? 1 : 0); setTimeout(funde, 1000); }
   /* La app avisa de si va en claro o en oscuro y de cuándo está lista. */
   addEventListener('message', function(e){
     if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data || !/^(claro|oscuro)$/.test(e.data.ogTema)) return;
