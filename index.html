@@ -98,7 +98,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transiti
   }
   addEventListener('popstate', function(e){
     var n = (e.state && e.state.og) || 0, mio = vuelvo >= 0; hondo = n; vuelvo = -1;
-    if (!mio && n < nivel){ nivel = n; if (destino) destino.v.postMessage({ogAtras:n}, destino.o); }
+    if (!mio && n < nivel){ nivel = n; if (destino) destino.v.postMessage({ogAtras:n, ya:!!e.hasUAVisualTransition}, destino.o); }
     cuadra();
   });
   addEventListener('message', function(e){
